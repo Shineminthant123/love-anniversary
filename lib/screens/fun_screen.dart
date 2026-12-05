@@ -40,7 +40,7 @@ class _FunScreenState extends State<FunScreen>
     )..addStatusListener((status) {
         if (status == AnimationStatus.completed && mounted) {
           const options = LoveConfig.wheelOptions;
-          const slice = (2 * pi) / options.length;
+final double slice = (2 * pi) / options.length;
           final normalized = (_targetAngle % (2 * pi));
           final pointerAngle = (2 * pi - normalized) % (2 * pi);
           final idx = (pointerAngle ~/ slice) % options.length;
