@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import '../config/love_config.dart';
 import '../services/love_storage.dart';
 import '../theme/love_theme.dart';
@@ -39,8 +39,8 @@ class _FunScreenState extends State<FunScreen>
       duration: const Duration(milliseconds: 3200),
     )..addStatusListener((status) {
         if (status == AnimationStatus.completed && mounted) {
-          final options = LoveConfig.wheelOptions;
-          final slice = (2 * pi) / options.length;
+          const options = LoveConfig.wheelOptions;
+          const slice = (2 * pi) / options.length;
           final normalized = (_targetAngle % (2 * pi));
           final pointerAngle = (2 * pi - normalized) % (2 * pi);
           final idx = (pointerAngle ~/ slice) % options.length;

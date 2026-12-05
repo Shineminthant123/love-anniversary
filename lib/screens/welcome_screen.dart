@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../config/love_config.dart';
 import '../services/love_storage.dart';
 import '../theme/love_theme.dart';
-import 'floating_hearts.dart';
+import '../widgets/floating_hearts.dart';
 
 class WelcomeScreen extends StatefulWidget {
   final LoveState state;

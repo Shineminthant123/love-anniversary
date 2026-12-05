@@ -30,7 +30,7 @@ class SupabaseSyncService {
     try {
       await Supabase.initialize(
         url: cleanUrl,
-        anonKey: cleanKey,
+        publishableKey: cleanKey,
       );
       _initialized = true;
       _activeUrl = cleanUrl;

@@ -52,7 +52,7 @@ class LoveConfig {
 ပါးပါး ❤️''';
 
   // အမှတ်တရ Timeline (Default Memories — App ထဲမှာလည်း ဓာတ်ပုံနဲ့ ထပ်ထည့်လို့ရပါတယ်)
-  static final List<MemoryItem> defaultMemories = [
+  static const List<MemoryItem> defaultMemories = [
     MemoryItem(
       id: 'mem_1',
       title: 'စတင်ဆုံတွေ့ခဲ့တဲ့နေ့ ✨',
