@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ပါးပါး ❤️ ခလေးလေး — Interactive Mobile Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #FF5C8A;
+      --primary-soft: #FFE4EC;
+      --bg: #FFF5F8;
+      --deep: #591D35;
+      --card: #FFFFFF;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top left, #ffd9e6 0%, #fff6f9 45%, #efe6ff 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      color: var(--deep);
+    }
+    .preview-banner {
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 92, 138, 0.22);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--deep);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(89, 29, 53, 0.08);
+    }
+    .phone-frame {
+      width: 390px;
+      max-width: 100%;
+      height: 800px;
+      max-height: calc(100vh - 82px);
+      background: var(--bg);
+      border-radius: 46px;
+      border: 10px solid #1f1a24;
+      box-shadow: 0 28px 65px rgba(89, 29, 53, 0.24), inset 0 0 0 1px rgba(255,255,255,0.4);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .notch {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 26px;
+      background: #1f1a24;
+      border-radius: 999px;
+      z-index: 50;
+    }
+    .status-bar {
+      height: 44px;
+      padding: 12px 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 40;
+      color: var(--deep);
+    }
+    .hearts-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .floating-heart {
+      position: absolute;
+      color: var(--primary);
+      opacity: 0.14;
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(820px) translateX(0px) scale(0.9); }
+      50% { transform: translateY(400px) translateX(14px) scale(1.05); }
+      100% { transform: translateY(-60px) translateX(-10px) scale(0.95); }
+    }
+    .screen-layer {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .hidden { display: none !important; }
+
+    /* Welcome Screen */
+    .welcome-wrap {
+      flex: 1;
+      padding: 28px 24px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .pulse-circle {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 70%, white));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 54px;
+      box-shadow: 0 14px 32px color-mix(in srgb, var(--primary) 38%, transparent);
+      animation: pulseBeat 1.5s ease-in-out infinite;
+    }
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(0.95); }
+      50% { transform: scale(1.06); }
+    }
+    .welcome-title {
+      margin: 26px 0 10px;
+      font-size: 26px;
+      font-weight: 800;
+    }
+    .welcome-pill {
+      background: var(--primary-soft);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .welcome-sub {
+      font-size: 14.5px;
+      line-height: 1.65;
+      opacity: 0.78;
+      margin: 0 0 28px;
+    }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: white;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 16px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 34%, transparent);
+      transition: transform 0.12s ease;
+    }
+    .btn-primary:active { transform: scale(0.97); }
+
+    /* PIN Gate */
+    .pin-dots { display: flex; gap: 14px; margin: 18px 0 10px; }
+    .pin-dot {
+      width: 20px; height: 20px; border-radius: 50%;
+      border: 2px solid var(--primary);
+      background: white;
+      transition: all 0.15s;
+    }
+    .pin-dot.filled { background: var(--primary); }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 68px);
+      gap: 12px 16px;
+      margin-top: 12px;
+    }
+    .key-btn {
+      width: 68px; height: 60px; border-radius: 50%;
+      border: none; background: white;
+      font-size: 20px; font-weight: 700; color: var(--deep);
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(89,29,53,0.08);
+    }
+    .key-btn.ghost { background: transparent; box-shadow: none; }
+
+    /* App Bar & Content */
+    .app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 8px 18px 10px;
+      font-size: 19px;
+      font-weight: 800;
+    }
+    .app-bar-action {
+      position: absolute;
+      right: 16px;
+      background: white;
+      border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 17px;
+      color: var(--deep);
+    }
+    .scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 18px 104px;
+      scrollbar-width: none;
+    }
+    .scroll-body::-webkit-scrollbar { display: none; }
+
+    .couple-card {
+      background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 75%, white));
+      border-radius: 26px;
+      padding: 18px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 12px 26px color-mix(in srgb, var(--primary) 28%, transparent);
+      margin-bottom: 14px;
+    }
+    .couple-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+    }
+    .avatar-wrap {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+    }
+    .avatar-circle {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      border: 3px solid rgba(255,255,255,0.85);
+      margin: 0 auto 6px;
+      overflow: hidden;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .avatar-cam {
+      position: absolute;
+      right: -2px;
+      bottom: 4px;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      background: white;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .since-pill {
+      display: inline-block;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.22);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: white;
+      border-radius: 22px;
+      padding: 16px;
+      border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
+      margin-bottom: 14px;
+    }
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .time-box {
+      background: var(--bg);
+      border-radius: 14px;
+      padding: 10px 4px;
+      text-align: center;
+    }
+    .time-val { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .time-lbl { font-size: 11.5px; font-weight: 600; opacity: 0.72; }
+    .milestone-pill {
+      margin-top: 12px;
+      background: var(--primary-soft);
+      border-radius: 13px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .affection-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .affection-btn {
+      background: white;
+      border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+      border-radius: 22px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--deep);
+      transition: transform 0.1s;
+    }
+    .affection-btn:active { transform: scale(0.96); }
+    .count-badge {
+      display: inline-block;
+      margin-top: 5px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav-wrap {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 30;
+    }
+    .bottom-nav {
+      background: white;
+      border-radius: 26px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px;
+      box-shadow: 0 10px 26px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 11px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: color-mix(in srgb, var(--deep) 45%, transparent);
+      transition: all 0.2s;
+    }
+    .nav-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Envelope */
+    .envelope-card {
+      background: white;
+      border: 2px solid color-mix(in srgb, var(--primary) 26%, transparent);
+      border-radius: 28px;
+      padding: 36px 20px;
+      text-align: center;
+      margin-top: 40px;
+      cursor: pointer;
+      box-shadow: 0 16px 32px color-mix(in srgb, var(--primary) 16%, transparent);
+    }
+    .envelope-icon {
+      width: 86px; height: 86px; border-radius: 50%;
+      background: var(--primary-soft);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px;
+      font-size: 40px;
+    }
+    .letter-paper {
+      background: white;
+      border-radius: 24px;
+      padding: 20px;
+      border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+      white-space: pre-line;
+      font-size: 14.5px;
+      line-height: 1.8;
+    }
+
+    /* Segmented */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: white;
+      padding: 5px;
+      border-radius: 16px;
+      margin: 0 18px 10px;
+      border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 4px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--deep);
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--primary); color: white; }
+
+    /* Coupons */
+    .coupon-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .coupon-emoji {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: var(--primary-soft);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .small-btn {
+      border: none;
+      background: var(--primary);
+      color: white;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .small-btn:disabled { opacity: 0.45; cursor: default; }
+
+    /* Wheel */
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 8px;
+    }
+    #wheelCanvas {
+      transition: transform 3.2s cubic-bezier(0.15, 0.88, 0.25, 1);
+      border-radius: 50%;
+      box-shadow: 0 10px 28px rgba(89, 29, 53, 0.14);
+    }
+
+    /* Quiz */
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 16px;
+      border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+      background: white;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--deep);
+      margin-bottom: 9px;
+      cursor: pointer;
+    }
+    .quiz-opt.correct { background: #eafaf0; border-color: #28a745; }
+    .quiz-opt.wrong { background: #fdecee; border-color: #dc3545; }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(25, 10, 20, 0.45);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+    }
+    .modal-sheet {
+      width: 100%;
+      max-height: 82%;
+      overflow-y: auto;
+      background: white;
+      border-radius: 26px 26px 0 0;
+      padding: 20px;
+    }
+    .input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--deep);
+      margin-bottom: 10px;
+    }
+
+    /* Burst Hearts */
+    .burst-heart {
+      position: absolute;
+      font-size: 20px;
+      pointer-events: none;
+      z-index: 55;
+      animation: burstFly 0.9s ease-out forwards;
+    }
+    @keyframes burstFly {
+      0% { transform: translate(0, 0) scale(0.6); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-banner">
+    <span>📱 Flutter Mobile UI Preview — ပါးပါး ❤️ ခလေးလေး</span>
+    <span style="opacity:0.65;">(နှိပ်ပြီး စမ်းသုံးကြည့်လို့ရပါတယ်)</span>
+  </div>
+
+  <div class="phone-frame" id="phoneFrame">
+    <div class="notch"></div>
+    <div class="status-bar">
+      <span id="clockText">9:41</span>
+      <span>5G ❤️ 100%</span>
+    </div>
+
+    <div class="hearts-canvas" id="heartsCanvas"></div>
+
+    <!-- WELCOME / PIN SCREEN -->
+    <div class="screen-layer" id="welcomeScreen">
+      <div class="welcome-wrap" id="welcomeIntro">
+        <div class="pulse-circle">❤️</div>
+        <h1 class="welcome-title" id="welcomeNames">ပါးပါး ❤️ ခလေးလေး</h1>
+        <div class="welcome-pill" id="welcomeGiftText">ခလေးလေးအတွက် ပါးပါးဆီက လက်ဆောင်လေး 💌</div>
+        <p class="welcome-sub">တို့နှစ်ယောက်ရဲ့ အမှတ်တရလေးတွေနဲ့ အချစ်တွေကို<br />ဒီနေရာလေးမှာ သိမ်းထားတယ်နော် 🌸</p>
+        <button class="btn-primary" onclick="unlockApp()">ဖွင့်ကြည့်မယ် ❤️</button>
+      </div>
+
+      <div class="welcome-wrap hidden" id="pinGate">
+        <div style="font-size:44px;">🔐</div>
+        <h2 class="welcome-title" id="pinNames" style="margin-top:12px;">ပါးပါး ❤️ ခလေးလေး</h2>
+        <div style="font-size:13.5px; opacity:0.75;">တို့နှစ်ယောက်ရဲ့ အမှတ်တရ ဂဏန်း ၄ လုံး 💕</div>
+        <div class="pin-dots" id="pinDots">
+          <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+        </div>
+        <div id="pinError" style="height:20px; font-size:12.5px; color:#d9304f; font-weight:700;"></div>
+        <div class="keypad">
+          <button class="key-btn" onclick="tapPin('1')">1</button>
+          <button class="key-btn" onclick="tapPin('2')">2</button>
+          <button class="key-btn" onclick="tapPin('3')">3</button>
+          <button class="key-btn" onclick="tapPin('4')">4</button>
+          <button class="key-btn" onclick="tapPin('5')">5</button>
+          <button class="key-btn" onclick="tapPin('6')">6</button>
+          <button class="key-btn" onclick="tapPin('7')">7</button>
+          <button class="key-btn" onclick="tapPin('8')">8</button>
+          <button class="key-btn" onclick="tapPin('9')">9</button>
+          <button class="key-btn ghost"></button>
+          <button class="key-btn" onclick="tapPin('0')">0</button>
+          <button class="key-btn ghost" onclick="backPin()">⌫</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN SHELL -->
+    <div class="screen-layer hidden" id="mainShell">
+      <!-- TAB 0: HOME -->
+      <div id="tab0" class="screen-layer">
+        <div class="app-bar">
+          <span>တို့နှစ်ယောက် 💕</span>
+          <button class="app-bar-action" title="Settings" onclick="openSettings()">⚙️</button>
+        </div>
+        <div class="scroll-body">
+          <div onclick="openSettings()" style="background:white; border:1px solid color-mix(in srgb, var(--primary) 20%, transparent); border-radius:999px; padding:7px 14px; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:10px; cursor:pointer;">
+            <span>☁️</span>
+            <span id="syncPillText">Room: PARPAR-1205 • ငါ: ပါးပါး</span>
+          </div>
+          <div class="couple-card">
+            <div class="couple-row">
+              <div class="avatar-wrap" onclick="onTapAvatar(1)" title="ပုံတင်ရန် နှိပ်ပါ">
+                <div class="avatar-circle" id="p1Avatar">🐻</div>
+                <div class="avatar-cam">📷</div>
+                <div style="font-weight:800; font-size:15px;" id="p1Label">ပါးပါး</div>
+              </div>
+              <div>
+                <div style="font-size:26px;">❤️</div>
+                <div style="font-size:11px; font-weight:700; opacity:0.9;">Together</div>
+              </div>
+              <div class="avatar-wrap" onclick="onTapAvatar(2)" title="ပုံတင်ရန် နှိပ်ပါ">
+                <div class="avatar-circle" id="p2Avatar">🐰</div>
+                <div class="avatar-cam">📷</div>
+                <div style="font-weight:800; font-size:15px;" id="p2Label">ခလေးလေး</div>
+              </div>
+            </div>
+            <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="handleAvatarFile(this)" />
+            <div class="since-pill" id="sinceLabel">Since 05 Dec 2024 ✨</div>
+          </div>
+
+          <div class="card" id="moodCard"></div>
+
+          <div class="card">
+            <div style="text-align:center; font-weight:800; font-size:16px;" id="totalDaysTitle">ချစ်သူသက်တမ်း 0 ရက်တိုင်တိုင် ❤️</div>
+            <div class="time-grid">
+              <div class="time-box"><div class="time-val" id="cYears">0</div><div class="time-lbl">နှစ်</div></div>
+              <div class="time-box"><div class="time-val" id="cMonths">0</div><div class="time-lbl">လ</div></div>
+              <div class="time-box"><div class="time-val" id="cDays">0</div><div class="time-lbl">ရက်</div></div>
+              <div class="time-box"><div class="time-val" id="cHours">00</div><div class="time-lbl">နာရီ</div></div>
+              <div class="time-box"><div class="time-val" id="cMins">00</div><div class="time-lbl">မိနစ်</div></div>
+              <div class="time-box"><div class="time-val" id="cSecs">00</div><div class="time-lbl">စက္ကန့်</div></div>
+            </div>
+            <div class="milestone-pill" id="nextAnnivPill">...</div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-weight:800; font-size:14.5px;" id="quoteHeader">✨ ပါးပါးရဲ့ ဒီနေ့စကားလေး</span>
+              <button onclick="nextQuote()" style="border:none; background:none; color:var(--primary); font-weight:700; cursor:pointer; font-family:inherit;">↻ နောက်တစ်ခု</button>
+            </div>
+            <div id="dailyQuote" style="font-size:14.5px; line-height:1.65;"></div>
+          </div>
+
+          <div class="affection-row" style="grid-template-columns: repeat(3, 1fr); gap:8px;">
+            <button class="affection-btn" onclick="addHug(event)">
+              <div style="font-size:26px;">🫂</div>
+              <div style="font-weight:800; font-size:12px; margin-top:4px;">ဖက်ထားမယ်</div>
+              <div class="count-badge" id="hugCountBadge">0 ကြိမ်</div>
+            </button>
+            <button class="affection-btn" onclick="addKiss(event)">
+              <div style="font-size:26px;">😘</div>
+              <div style="font-weight:800; font-size:12px; margin-top:4px;">အာဘွားပေးမယ်</div>
+              <div class="count-badge" id="kissCountBadge">0 ကြိမ်</div>
+            </button>
+            <button class="affection-btn" onclick="addMissYou(event)">
+              <div style="font-size:26px;">💗</div>
+              <div style="font-weight:800; font-size:12px; margin-top:4px;">လွမ်းနေတယ်</div>
+              <div class="count-badge" id="missCountBadge">0 ကြိမ်</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: LETTER -->
+      <div id="tab1" class="screen-layer hidden">
+        <div class="app-bar">
+          <span>စာလွှာလေး 💌</span>
+          <button class="app-bar-action" id="editLetterBtn" onclick="openEditLetter()" style="display:none;">✍️</button>
+        </div>
+        <div class="segmented" style="grid-template-columns: 1fr 1fr;">
+          <button class="seg-btn active" onclick="setLetterTab(0, this)">စာလွှာ 💌</button>
+          <button class="seg-btn" onclick="setLetterTab(1, this)">Open When ✉️</button>
+        </div>
+        <div class="scroll-body">
+          <div id="letterTab0">
+            <div class="envelope-card" id="sealedEnvelope" onclick="toggleEnvelope(true)">
+              <div class="envelope-icon">💌</div>
+              <div style="font-size:19px; font-weight:800;" id="envToText">ခလေးလေးအတွက် စာအိတ်လေး 💌</div>
+              <div style="font-size:14px; font-weight:700; color:var(--primary); margin:8px 0 20px;" id="envFromText">From: ပါးပါး ❤️</div>
+              <span style="display:inline-block; background:var(--primary); color:white; padding:10px 20px; border-radius:999px; font-weight:700; font-size:13.5px;">နှိပ်ပြီး ဖွင့်ဖတ်ကြည့်ပါ ✨</span>
+            </div>
+
+            <div id="openedLetterBox" class="hidden">
+              <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; border-bottom:1.5px solid var(--primary-soft); padding-bottom:10px;">
+                  <span style="font-weight:800; font-size:15px;">❤️ ခလေးလေးအတွက် ပါးပါးဆီက စာလေး 💌</span>
+                  <button onclick="toggleEnvelope(false)" style="border:none; background:none; cursor:pointer; font-size:18px;">📩</button>
+                </div>
+                <div class="letter-paper" id="letterContent" style="border:none; padding:0;"></div>
+              </div>
+            </div>
+          </div>
+          <div id="letterTab1" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MEMORIES -->
+      <div id="tab2" class="screen-layer hidden">
+        <div class="app-bar">
+          <span>အမှတ်တရများ 📸</span>
+          <button class="app-bar-action" onclick="openAddMemory()">➕</button>
+        </div>
+        <div class="scroll-body">
+          <button onclick="openAddMemory()" style="width:100%; border:1.5px dashed color-mix(in srgb, var(--primary) 45%, transparent); background:white; color:var(--primary); font-family:inherit; font-weight:800; padding:13px; border-radius:18px; margin-bottom:14px; cursor:pointer;">
+            🖼️ ဓာတ်ပုံနဲ့ အမှတ်တရအသစ် ထည့်မယ် ✨
+          </button>
+          <div id="memoriesList"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: FUN & COUPONS -->
+      <div id="tab3" class="screen-layer hidden">
+        <div class="app-bar"><span>ကစားစရာနဲ့ ကူပွန် 🎟️</span></div>
+        <div class="segmented" style="grid-template-columns: repeat(4, 1fr);">
+          <button class="seg-btn active" onclick="setFunTab(0, this)">Coupons 🎟️</button>
+          <button class="seg-btn" onclick="setFunTab(3, this)">Bucket 📝</button>
+          <button class="seg-btn" onclick="setFunTab(1, this)">Wheel 🎡</button>
+          <button class="seg-btn" onclick="setFunTab(2, this)">Quiz 💘</button>
+        </div>
+        <div class="scroll-body">
+          <div id="fun0"></div>
+          <div id="fun3" class="hidden"></div>
+          <div id="fun1" class="hidden">
+            <div class="wheel-wrap">
+              <div style="font-size:18px; font-weight:800;">ဒီနေ့ ဘာလုပ်ကြမလဲ? 🎡</div>
+              <div style="font-size:13px; opacity:0.75; margin:4px 0 8px;">Spin ခလုတ်နှိပ်ပြီး Date Idea ရွေးကြမယ် 💕</div>
+              <div style="font-size:28px; color:var(--primary); line-height:1;">▼</div>
+              <canvas id="wheelCanvas" width="248" height="248"></canvas>
+              <button class="btn-primary" style="width:210px; margin-top:18px; padding:13px;" onclick="spinWheel()">🎲 လှည့်မယ် ✨</button>
+              <div id="wheelResultCard" class="card hidden" style="width:100%; margin-top:16px; text-align:center;">
+                <div style="font-size:12.5px; opacity:0.7;">ဒီနေ့အတွက် ရွေးချယ်မှု 🎉</div>
+                <div id="wheelResultText" style="font-size:18px; font-weight:800; color:var(--primary); margin-top:4px;"></div>
+              </div>
+            </div>
+          </div>
+          <div id="fun2" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- BOTTOM NAV -->
+      <div class="bottom-nav-wrap">
+        <div class="bottom-nav">
+          <button class="nav-btn active" onclick="switchTab(0, this)">❤️ <span>တို့နှစ်ယောက်</span></button>
+          <button class="nav-btn" onclick="switchTab(1, this)">💌 <span>စာလွှာ</span></button>
+          <button class="nav-btn" onclick="switchTab(2, this)">📸 <span>အမှတ်တရ</span></button>
+          <button class="nav-btn" onclick="switchTab(3, this)">🎉 <span>ကူပွန်</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CONTAINER -->
+    <div class="modal-backdrop hidden" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal-sheet" id="modalSheet"></div>
+    </div>
+  </div>
+
+  <script>
+    const PALETTES = {
+      rose: { label: 'Rose Pink', primary: '#FF5C8A', soft: '#FFE4EC', bg: '#FFF5F8', deep: '#591D35' },
+      peach: { label: 'Peach Blossom', primary: '#FF7B54', soft: '#FFE8DF', bg: '#FFF8F5', deep: '#5A2616' },
+      lavender: { label: 'Lavender Dream', primary: '#9B6BFF', soft: '#EDE4FF', bg: '#F9F6FF', deep: '#331B63' },
+    };
+
+    const QUOTES = [
+      'ခလေးလေး ပြုံးနေတာလေးက ပါးပါးအတွက် ကမ္ဘာပေါ်မှာ အလှဆုံးပဲ 💕',
+      'ဘယ်လောက်ပဲ ပင်ပန်းနေပါစေ ခလေးလေးအသံလေး ကြားလိုက်ရင် အမောပြေသွားတယ် 🫂',
+      'ဒီနေ့လည်း မနေ့ကထက် ပိုချစ်တယ်နော် ခလေးလေး ❤️',
+      'ခလေးလေး စိတ်ကောက်ရင်တောင် ချစ်စရာလေးမို့ ပါးပါးက အမြဲချော့မှာ 🥺💗',
+      'အတူတူ ဖြတ်သန်းမယ့် မနက်ဖြန်တိုင်းက ပျော်စရာတွေချည်းပဲ ဖြစ်စေရမယ် ✨',
+      'ခလေးလေးက ပါးပါးရဲ့ အချစ်ဆုံးလေး၊ ဂရုစိုက်ခံချင်ဆုံးလေး 🌷',
+      'I may not be perfect, but my love for ခလေးလေး always is. 💘',
+    ];
+
+    const DEFAULT_LETTER = `ချစ်ရတဲ့ ခလေးလေးရေ...\n\nဒီနေ့လေးက တို့နှစ်ယောက်အတွက် အရမ်းအဓိပ္ပာယ်ရှိတဲ့ အမှတ်တရ နေ့လေးတစ်နေ့ပါ။\n\nခလေးလေးနဲ့ စတွေ့ခဲ့တဲ့နေ့ကစပြီး ပါးပါးရဲ့ နေ့ရက်တိုင်းက ပိုပြီးနွေးထွေးလာတယ်၊ ပိုပြီးပျော်စရာကောင်းလာတယ်။ တစ်ခါတလေ စိတ်ကောက်တတ်တဲ့ ခလေးလေးရော၊ ချွဲတတ်တဲ့ ခလေးလေးရော၊ ရယ်မောနေတတ်တဲ့ ခလေးလေးရော... ခလေးလေးရဲ့ ပုံစံအားလုံးကို ပါးပါးက မြတ်နိုးတယ်။\n\nရှေ့ဆက်ရမယ့် နေ့ရက်တွေတိုင်းမှာလည်း ခလေးလေးရဲ့ လက်ကို တွဲပြီး ပျော်ရွှင်မှုတွေရော၊ အခက်အခဲတွေရော အတူတူ ဖြတ်ကျော်သွားမယ်နော်။\n\nအမြဲတမ်း ခလေးလေးဘေးမှာ ရှိနေမယ့်\nပါးပါး ❤️`;
+
+    const DEFAULT_MEMORIES = [
+      { id: '1', emoji: '🌸', title: 'စတင်ဆုံတွေ့ခဲ့တဲ့နေ့ ✨', date: 'First Spark', story: 'ခလေးလေးကို စမြင်လိုက်ရတဲ့အချိန်ကစပြီး ပါးပါးရင်ထဲမှာ ထူးခြားတဲ့ ခံစားချက်လေး စဖြစ်ခဲ့တယ်။' },
+      { id: '2', emoji: '🧋', title: 'ပထမဆုံး Date လေး ☕', date: 'Sweet Beginning', story: 'စကားတွေအများကြီး ပြောရင်း အချိန်ကုန်မှန်းမသိ ကုန်သွားခဲ့တဲ့ ပထမဆုံး အတူတူရှိချိန်လေး။' },
+      { id: '3', emoji: '💍', title: 'ချစ်သူတွေ ဖြစ်ခဲ့ကြတဲ့နေ့ 💘', date: 'Official Us', story: 'ပါးပါးနဲ့ ခလေးလေး တရားဝင် တို့နှစ်ယောက် ဖြစ်သွားတဲ့ ဘဝရဲ့ အပျော်ဆုံးနေ့လေး။' },
+      { id: '4', emoji: '🏡', title: 'အမြဲတမ်း အတူတူ 🌈', date: 'Forever & Always', story: 'နောင်နှစ်ပေါင်းများစွာတိုင်အောင် ဒီလိုပဲ ပျော်ပျော်ရွှင်ရွှင် ချစ်နေကြမယ်နော်။' },
+    ];
+
+    const COUPONS = [
+      { id: 'c1', emoji: '🧋', title: 'မုန့်ဝယ်ကျွေးခွင့်', sub: 'ခလေးလေး စားချင်တဲ့ မုန့်/Bubble Tea ပါးပါးက ဝယ်ကျွေးမယ် 🧋' },
+      { id: 'c2', emoji: '🤍', title: 'စိတ်ကောက်ပြေခွင့်', sub: 'ဒီကူပွန်သုံးလိုက်တာနဲ့ ပါးပါးက ချက်ချင်း ချော့ပြီး စိတ်ကောက်ပြေအောင် လုပ်ပေးမယ် 🥺' },
+      { id: 'c3', emoji: '🫂', title: 'တစ်နေ့လုံး ဖက်ထားခွင့်', sub: 'အားရပါးရ ဖက်ထားပြီး ချွဲလို့ရမယ့် VIP ကူပွန်လေး 🫂' },
+      { id: 'c4', emoji: '🎬', title: 'Movie Date ရွေးချယ်ခွင့်', sub: 'ခလေးလေး ကြည့်ချင်တဲ့ ဇာတ်ကားကို ပါးပါးနဲ့ အတူတူကြည့်မယ် 🎬' },
+      { id: 'c5', emoji: '👑', title: 'ခိုင်းသမျှ လုပ်ပေးခွင့်', sub: 'တစ်ရက်တာ ခလေးလေး ခိုင်းသမျှ ပါးပါးက မညည်းဘဲ လုပ်ပေးမယ် 👑' },
+      { id: 'c6', emoji: '🍜', title: 'Midnight Snack ကူပွန်', sub: 'ညဘက် ဗိုက်ဆာရင် ခလေးလေး စားချင်တာ ဝယ်ပေး/လုပ်ပေးမယ် 🍜' },
+    ];
+
+    const WHEEL_OPTIONS = [
+      'Bubble Tea Date 🧋', 'Movie & Cuddles 🎬', 'Hotpot / BBQ 🍲', 'ညနေခင်း လမ်းလျှောက် 🌅',
+      'Photo Booth ရိုက်မယ် 📸', 'မုန့်အတူတူ လုပ်စားမယ် 🍰', 'ဖက်ထားမယ် 🫂', 'Surprise Gift 🎁'
+    ];
+
+    const QUIZ = [
+      { q: 'ပါးပါးက ခလေးလေးရဲ့ ဘာကို အချစ်ဆုံးလဲ?', opts: ['ပြုံးရယ်နေတဲ့ မျက်နှာလေး', 'ချွဲတတ်တဲ့ အကျင့်လေး', 'ခလေးလေးရဲ့ အရာအားလုံး', 'စိတ်ကောက်တတ်တဲ့ ပုံစံလေး'], ans: 2, note: 'မှန်တယ်! ခလေးလေးရဲ့ အရာအားလုံးကို ပါးပါးက ချစ်တာ 💕' },
+      { q: 'ခလေးလေး စိတ်ကောက်ရင် ပါးပါး ဘာအရင်လုပ်လေ့ရှိလဲ?', opts: ['မုန့်ဝယ်ကျွေးပြီး ချော့တယ်', 'ချက်ချင်း ဖက်ထားပြီး ချော့တယ်', 'ချစ်စရာစကားလေးတွေ ပြောတယ်', 'အကုန်လုံး လုပ်ပေးတယ် ❤️'], ans: 3, note: 'ခလေးလေး စိတ်ပြေဖို့ဆို ပါးပါးက အကုန်လုပ်ပေးဖို့ အသင့်ပဲ 🫂' },
+      { q: 'ပါးပါး အပျော်ဆုံး အချိန်က ဘယ်အချိန်လဲ?', opts: ['ခလေးလေးနဲ့ အတူတူ ရှိနေတဲ့အချိန်', 'ခလေးလေး စာပို့လာတဲ့အချိန်', 'ခလေးလေး ပျော်နေတာ မြင်ရတဲ့အချိန်', 'အားလုံးပဲပေါ့! 🥰'], ans: 3, note: 'ခလေးလေး ပျော်နေရင် ပါးပါးလည်း အပျော်ဆုံးပဲ ✨' },
+      { q: 'ခလေးလေးနဲ့ ပါးပါး ဘယ်လောက်ကြာကြာ ချစ်ကြမလဲ?', opts: ['တစ်နှစ်', 'ဆယ်နှစ်', 'တစ်သက်လုံး အတူတူ 💍', 'အနှစ် ၁၀၀'], ans: 2, note: 'တစ်သက်လုံး လက်တွဲမဖြုတ်ဘဲ အတူတူ ချစ်သွားမယ်နော် 💞' },
+    ];
+
+    const MOODS = ['🥰 ပျော်နေတယ်', '🥺 လွမ်းနေတယ်', '🤗 ဖက်ချင်တယ်', '😤 စိတ်ကောက်နေတယ်', '😴 အိပ်ချင်နေတယ်'];
+    const DEFAULT_OPEN_WHEN = [
+      { id: 'ow1', emoji: '💭', title: 'ပါးပါးကို လွမ်းတဲ့အခါ ဖွင့်ဖတ်ပါ 🥺', body: 'ခလေးလေး ပါးပါးကို လွမ်းနေပြီလား? ပါးပါးလည်း အခုချိန် ခလေးလေးကို အရမ်းလွမ်းနေတယ်နော်။ 🫂❤️' },
+      { id: 'ow2', emoji: '🌷', title: 'စိတ်ကောက်နေတဲ့အခါ ဖွင့်ဖတ်ပါ 😤', body: 'ဟိတ်... ပါးပါးရဲ့ ခလေးလေး စိတ်ကောက်နေတာလား? ပြုံးသွားအောင် မုန့်ဝယ်ကျွေးပြီး ချော့မယ် 🥺💕' },
+      { id: 'ow3', emoji: '🌈', title: 'စိတ်ညစ် / ပင်ပန်းနေတဲ့အခါ ဖွင့်ဖတ်ပါ 🌧️', body: 'ဘာတွေပဲ ကြုံရပါစေ ခလေးလေးဘေးမှာ ပါးပါး အမြဲရှိနေပေးမယ်နော် 🤍' },
+      { id: 'ow4', emoji: '✨', title: 'အိပ်မပျော်တဲ့ညတွေမှာ ဖွင့်ဖတ်ပါ 🌙', body: 'ပါးပါးရဲ့ Goodnight kiss လေး ယူပြီး အိပ်မက်လှလှ မက်ပါစေနော် 😘💤' },
+    ];
+    const DEFAULT_BUCKET = [
+      { id: 'b1', title: 'ကမ်းခြေအတူတူ ခရီးသွားမယ် 🏖️', done: false },
+      { id: 'b2', title: 'Matching Couple Shirt ဝတ်ပြီး Date လုပ်မယ် 👕', done: false },
+      { id: 'b3', title: 'မီးဖိုချောင်ထဲမှာ ဟင်းအတူတူ ချက်စားမယ် 🍳', done: false },
+      { id: 'b4', title: 'ညဈေးလျှောက်ပြီး မုန့်အစုံ စားမယ် 🍢', done: false },
+    ];
+
+    const SB_URL = 'https://llqqbgvrnjfcadnkaonc.supabase.co';
+    const SB_KEY = 'sb_publishable_JBMF_U2ZE6lJa3h52TFIww_nb0E90_R';
+    let sbStatus = 'connecting'; // 'online' | 'need_sql' | 'offline'
+
+    const STORE_KEY = 'parpar_khalaylay_preview_v2';
+    let state = loadState();
+    let quoteIdx = 0;
+    let enteredPin = '';
+    let wheelAngle = 0;
+    let quizIdx = 0, quizScore = 0, quizSelected = null, quizDone = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return {
+        p1: 'ပါးပါး',
+        p2: 'ခလေးလေး',
+        p1Photo: null,
+        p2Photo: null,
+        myRole: 1,
+        roomCode: 'PARPAR-1205',
+        p1Mood: MOODS[0],
+        p2Mood: MOODS[0],
+        annivDate: '2024-12-05',
+        hug: 0,
+        kiss: 0,
+        miss: 0,
+        letter: DEFAULT_LETTER,
+        openWhen: DEFAULT_OPEN_WHEN,
+        bucket: DEFAULT_BUCKET,
+        memories: DEFAULT_MEMORIES,
+        redeemed: {},
+        palette: 'rose',
+        pinEnabled: false,
+        pin: '1205',
+      };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function applyPalette() {
+      const p = PALETTES[state.palette] || PALETTES.rose;
+      document.documentElement.style.setProperty('--primary', p.primary);
+      document.documentElement.style.setProperty('--primary-soft', p.soft);
+      document.documentElement.style.setProperty('--bg', p.bg);
+      document.documentElement.style.setProperty('--deep', p.deep);
+      drawWheel();
+    }
+
+    function spawnFloatingHearts() {
+      const box = document.getElementById('heartsCanvas');
+      box.innerHTML = '';
+      for (let i = 0; i < 14; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-heart';
+        el.textContent = '❤';
+        el.style.left = (Math.random() * 92 + 2) + '%';
+        el.style.fontSize = (13 + Math.random() * 14) + 'px';
+        el.style.animationDuration = (9 + Math.random() * 9) + 's';
+        el.style.animationDelay = (-Math.random() * 12) + 's';
+        box.appendChild(el);
+      }
+    }
+
+    function syncUI() {
+      document.getElementById('welcomeNames').textContent = `${state.p1} ❤️ ${state.p2}`;
+      document.getElementById('pinNames').textContent = `${state.p1} ❤️ ${state.p2}`;
+      document.getElementById('welcomeGiftText').textContent = `${state.p2}အတွက် ${state.p1}ဆီက လက်ဆောင်လေး 💌`;
+      document.getElementById('p1Label').textContent = state.p1;
+      document.getElementById('p2Label').textContent = state.p2;
+      document.getElementById('p1Avatar').innerHTML = state.p1Photo
+        ? `<img src="${state.p1Photo}" alt="${state.p1}" />`
+        : '🐻';
+      document.getElementById('p2Avatar').innerHTML = state.p2Photo
+        ? `<img src="${state.p2Photo}" alt="${state.p2}" />`
+        : '🐰';
+      document.getElementById('quoteHeader').textContent = `✨ ${state.p1}ရဲ့ ဒီနေ့စကားလေး`;
+      document.getElementById('envToText').textContent = `${state.p2}အတွက် စာအိတ်လေး 💌`;
+      document.getElementById('envFromText').textContent = `From: ${state.p1} ❤️`;
+      document.getElementById('hugCountBadge').textContent = `${state.hug} ကြိမ်`;
+      document.getElementById('kissCountBadge').textContent = `${state.kiss} ကြိမ်`;
+      document.getElementById('missCountBadge').textContent = `${state.miss || 0} ကြိမ်`;
+      const statusBadge = sbStatus === 'online'
+        ? '🟢 Online Sync'
+        : (sbStatus === 'need_sql' ? '⚠️ SQL မ Run ရသေးပါ' : '⚪ Local Mode');
+      document.getElementById('syncPillText').textContent =
+        `${statusBadge} • Room: ${state.roomCode || 'PARPAR-1205'} • ငါ: ${state.myRole === 2 ? state.p2 : state.p1}`;
+      document.getElementById('letterContent').textContent = state.letter;
+      document.getElementById('dailyQuote').textContent = QUOTES[quoteIdx];
+      document.getElementById('welcomeIntro').classList.toggle('hidden', state.pinEnabled);
+      document.getElementById('pinGate').classList.toggle('hidden', !state.pinEnabled);
+      renderMoodCard();
+      renderOpenWhen();
+      renderBucketList();
+      renderMemories();
+      renderCoupons();
+      renderQuiz();
+      updateTimer();
+    }
+
+    function renderMoodCard() {
+      const myMood = state.myRole === 2 ? state.p2Mood : state.p1Mood;
+      const myName = state.myRole === 2 ? state.p2 : state.p1;
+      const chips = MOODS.map(m =>
+        `<button type="button" onclick="setMyMood('${m}')" style="white-space:nowrap; border:1px solid ${m===myMood?'var(--primary)':'#eee'}; background:${m===myMood?'var(--primary-soft)':'var(--bg)'}; color:var(--deep); border-radius:999px; padding:6px 11px; font-size:12px; font-weight:700; cursor:pointer; font-family:inherit;">${m}</button>`
+      ).join('');
+      document.getElementById('moodCard').innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div style="background:var(--bg); border-radius:14px; padding:9px 11px;">
+            <div style="font-size:11.5px; font-weight:700; color:var(--primary);">${state.p1}</div>
+            <div style="font-size:12.5px; font-weight:800; margin-top:2px;">${state.p1Mood || MOODS[0]}</div>
+          </div>
+          <div style="background:var(--bg); border-radius:14px; padding:9px 11px;">
+            <div style="font-size:11.5px; font-weight:700; color:var(--primary);">${state.p2}</div>
+            <div style="font-size:12.5px; font-weight:800; margin-top:2px;">${state.p2Mood || MOODS[0]}</div>
+          </div>
+        </div>
+        <div style="font-size:12.5px; font-weight:700; margin-bottom:7px; opacity:0.8;">ဒီနေ့ ${myName} ဘယ်လိုခံစားနေရလဲ?</div>
+        <div style="display:flex; gap:6px; overflow-x:auto; padding-bottom:2px;">${chips}</div>
+      `;
+    }
+    function setMyMood(mood) {
+      if (state.myRole === 2) state.p2Mood = mood;
+      else state.p1Mood = mood;
+      saveState();
+      renderMoodCard();
+      sbPatchRoom(state.myRole === 2 ? { partner_two_mood: mood } : { partner_one_mood: mood });
+    }
+    function addMissYou(e) {
+      state.miss = (state.miss || 0) + 1;
+      saveState();
+      document.getElementById('missCountBadge').textContent = `${state.miss} ကြိမ်`;
+      burstHearts(e);
+      sbPatchRoom({ miss_you_count: state.miss });
+    }
+    function setLetterTab(idx, btn) {
+      document.getElementById('letterTab0').classList.toggle('hidden', idx !== 0);
+      document.getElementById('letterTab1').classList.toggle('hidden', idx !== 1);
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function renderOpenWhen() {
+      const box = document.getElementById('letterTab1');
+      box.innerHTML = (state.openWhen || DEFAULT_OPEN_WHEN).map(ow => `
+        <div class="card" style="cursor:pointer;" onclick="openWhenModal('${ow.id}')">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="coupon-emoji">${ow.emoji}</div>
+            <div style="flex:1;">
+              <div style="font-weight:800; font-size:14.5px;">${ow.title}</div>
+              <div style="font-size:12px; font-weight:700; color:var(--primary); margin-top:2px;">နှိပ်ပြီး ဖွင့်ဖတ်ကြည့်ပါ 💌</div>
+            </div>
+            <span>✉️</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    function openWhenModal(id) {
+      const ow = (state.openWhen || DEFAULT_OPEN_WHEN).find(x => x.id === id);
+      if (!ow) return;
+      openModal(`
+        <h3 style="margin:0 0 10px;">${ow.emoji} ${ow.title}</h3>
+        <div style="font-size:14.5px; line-height:1.75; margin-bottom:16px;">${ow.body}</div>
+        <button class="btn-primary" onclick="closeModal()">ပိတ်မယ် ❤️</button>
+      `);
+    }
+    function renderBucketList() {
+      const items = state.bucket || DEFAULT_BUCKET;
+      const done = items.filter(x => x.done).length;
+      document.getElementById('fun3').innerHTML = `
+        <div style="font-weight:800; font-size:14.5px; margin-bottom:10px;">အတူတူ လုပ်ချင်တဲ့အရာများ (${done}/${items.length}) 📝</div>
+        <div style="display:flex; gap:8px; margin-bottom:12px;">
+          <input id="bucketInput" class="input" style="margin:0; flex:1;" placeholder="အသစ်ထည့်မယ်..." />
+          <button class="small-btn" onclick="addBucket()">ထည့်မယ်</button>
+        </div>
+        ${items.map(b => `
+          <div class="card" style="padding:12px 14px; display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" ${b.done ? 'checked' : ''} onchange="toggleBucket('${b.id}')" style="width:18px; height:18px; accent-color:var(--primary);" />
+            <span style="flex:1; font-weight:700; font-size:13.5px; ${b.done ? 'text-decoration:line-through; opacity:0.6;' : ''}">${b.title}</span>
+            <button onclick="deleteBucket('${b.id}')" style="border:none; background:none; cursor:pointer; opacity:0.45;">🗑️</button>
+          </div>
+        `).join('')}
+      `;
+    }
+    function addBucket() {
+      const inp = document.getElementById('bucketInput');
+      const v = inp.value.trim();
+      if (!v) return;
+      state.bucket = [{ id: String(Date.now()), title: v, done: false }, ...(state.bucket || DEFAULT_BUCKET)];
+      saveState();
+      renderBucketList();
+      sbPatchRoom({ bucket_list_json: state.bucket });
+    }
+    function toggleBucket(id) {
+      state.bucket = (state.bucket || DEFAULT_BUCKET).map(b => b.id === id ? { ...b, done: !b.done } : b);
+      saveState();
+      renderBucketList();
+      sbPatchRoom({ bucket_list_json: state.bucket });
+    }
+    function deleteBucket(id) {
+      state.bucket = (state.bucket || DEFAULT_BUCKET).filter(b => b.id !== id);
+      saveState();
+      renderBucketList();
+      sbPatchRoom({ bucket_list_json: state.bucket });
+    }
+
+    function updateTimer() {
+      const now = new Date();
+      document.getElementById('clockText').textContent =
+        now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const parts = state.annivDate.split('-').map(Number);
+      const start = new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
+      document.getElementById('sinceLabel').textContent =
+        `Since ${start.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })} ✨`;
+
+      if (now < start) {
+        document.getElementById('totalDaysTitle').textContent = 'ချစ်သူသက်တမ်း 0 ရက်တိုင်တိုင် ❤️';
+        return;
+      }
+
+      let years = now.getFullYear() - start.getFullYear();
+      let months = now.getMonth() - start.getMonth();
+      let days = now.getDate() - start.getDate();
+      if (days < 0) {
+        months -= 1;
+        days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      const diffSec = Math.floor((now - start) / 1000);
+      const totalDays = Math.floor(diffSec / 86400);
+      const hours = Math.floor((diffSec % 86400) / 3600);
+      const mins = Math.floor((diffSec % 3600) / 60);
+      const secs = diffSec % 60;
+
+      document.getElementById('totalDaysTitle').textContent = `ချစ်သူသက်တမ်း ${totalDays} ရက်တိုင်တိုင် ❤️`;
+      document.getElementById('cYears').textContent = years;
+      document.getElementById('cMonths').textContent = months;
+      document.getElementById('cDays').textContent = days;
+      document.getElementById('cHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cMins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cSecs').textContent = String(secs).padStart(2, '0');
+
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let next = new Date(now.getFullYear(), start.getMonth(), start.getDate());
+      if (next < today) next = new Date(now.getFullYear() + 1, start.getMonth(), start.getDate());
+      const daysLeft = Math.round((next - today) / 86400000);
+      document.getElementById('nextAnnivPill').textContent = daysLeft === 0
+        ? '🎉 ဒီနေ့က တို့နှစ်ယောက်ရဲ့ Happy Anniversary နေ့လေး! 🥂'
+        : `နောက်ထပ် Anniversary နေ့လေးရောက်ဖို့ ${daysLeft} ရက်ပဲ လိုတော့တယ် 🎉`;
+    }
+
+    function unlockApp() {
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('mainShell').classList.remove('hidden');
+    }
+
+    function tapPin(d) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += d;
+      document.getElementById('pinError').textContent = '';
+      renderPinDots();
+      if (enteredPin.length === 4) {
+        if (enteredPin === state.pin) {
+          unlockApp();
+        } else {
+          setTimeout(() => {
+            enteredPin = '';
+            renderPinDots();
+            document.getElementById('pinError').textContent = 'Code လေး မှားနေတယ်နော် 🥺 ပြန်စမ်းကြည့်ပါ';
+          }, 220);
+        }
+      }
+    }
+    function backPin() {
+      enteredPin = enteredPin.slice(0, -1);
+      renderPinDots();
+    }
+    function renderPinDots() {
+      const dots = document.querySelectorAll('#pinDots .pin-dot');
+      dots.forEach((el, i) => el.classList.toggle('filled', i < enteredPin.length));
+    }
+
+    function switchTab(idx, btn) {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('tab' + i).classList.toggle('hidden', i !== idx);
+      }
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function nextQuote() {
+      quoteIdx = (quoteIdx + 1) % QUOTES.length;
+      document.getElementById('dailyQuote').textContent = QUOTES[quoteIdx];
+    }
+
+    function burstHearts(e) {
+      const frame = document.getElementById('phoneFrame');
+      const rect = frame.getBoundingClientRect();
+      const x = (e ? e.clientX - rect.left : rect.width / 2);
+      const y = (e ? e.clientY - rect.top : rect.height * 0.7);
+      for (let i = 0; i < 12; i++) {
+        const h = document.createElement('div');
+        h.className = 'burst-heart';
+        h.textContent = ['❤️','💕','💖','🫂'][i % 4];
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.8;
+        const dist = 50 + Math.random() * 110;
+        h.style.left = x + 'px';
+        h.style.top = y + 'px';
+        h.style.setProperty('--tx', (Math.cos(angle) * dist) + 'px');
+        h.style.setProperty('--ty', (Math.sin(angle) * dist) + 'px');
+        frame.appendChild(h);
+        setTimeout(() => h.remove(), 950);
+      }
+    }
+
+    function addHug(e) {
+      state.hug++;
+      saveState();
+      document.getElementById('hugCountBadge').textContent = `${state.hug} ကြိမ်`;
+      burstHearts(e);
+      sbPatchRoom({ hug_count: state.hug });
+    }
+
+    function addKiss(e) {
+      state.kiss++;
+      saveState();
+      document.getElementById('kissCountBadge').textContent = `${state.kiss} ကြိမ်`;
+      burstHearts(e);
+      sbPatchRoom({ kiss_count: state.kiss });
+    }
+
+    function toggleEnvelope(open) {
+      document.getElementById('sealedEnvelope').classList.toggle('hidden', open);
+      document.getElementById('openedLetterBox').classList.toggle('hidden', !open);
+      document.getElementById('editLetterBtn').style.display = open ? 'flex' : 'none';
+    }
+
+    function openEditLetter() {
+      openModal(`
+        <h3 style="margin:0 0 12px;">စာလွှာလေး ပြင်ရေးမယ် ✍️</h3>
+        <textarea id="letterEditInput" rows="8" class="input">${state.letter}</textarea>
+        <button class="btn-primary" onclick="saveEditedLetter()">သိမ်းမယ် ❤️</button>
+      `);
+    }
+    function saveEditedLetter() {
+      const val = document.getElementById('letterEditInput').value.trim();
+      if (val) {
+        state.letter = val;
+        saveState();
+        document.getElementById('letterContent').textContent = val;
+        sbPatchRoom({ love_letter: val });
+      }
+      closeModal();
+    }
+
+    function renderMemories() {
+      const box = document.getElementById('memoriesList');
+      box.innerHTML = state.memories.map(m => `
+        <div class="card">
+          ${m.img ? `<img src="${m.img}" onclick="viewMemoryPhoto('${m.id}')" style="width:100%; height:185px; object-fit:cover; border-radius:16px; margin-bottom:10px; cursor:pointer;" />` : ''}
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="coupon-emoji">${m.emoji}</div>
+            <div style="flex:1;">
+              <div style="font-weight:800; font-size:15px;">${m.title}</div>
+              <div style="font-size:12px; font-weight:700; color:var(--primary);">${m.date}</div>
+            </div>
+            <button onclick="attachPhotoToMemory('${m.id}')" title="ဓာတ်ပုံတင်/ပြောင်းမယ်" style="border:none; background:var(--primary-soft); border-radius:10px; padding:6px 8px; cursor:pointer; font-size:13px;">📷</button>
+            <button onclick="deleteMemory('${m.id}')" style="border:none; background:none; cursor:pointer; opacity:0.45;">🗑️</button>
+          </div>
+          <div style="margin-top:8px; font-size:13.5px; line-height:1.6; opacity:0.86;">${m.story}</div>
+        </div>
+      `).join('');
+    }
+    function viewMemoryPhoto(id) {
+      const m = state.memories.find(x => x.id === id);
+      if (!m || !m.img) return;
+      openModal(`
+        <img src="${m.img}" style="width:100%; max-height:360px; object-fit:contain; border-radius:16px; background:#111;" />
+        <div style="font-weight:800; font-size:16px; margin-top:12px;">${m.title}</div>
+        <div style="font-size:12.5px; color:var(--primary); font-weight:700; margin:4px 0 8px;">${m.date}</div>
+        <div style="font-size:13.5px; line-height:1.6; opacity:0.85; margin-bottom:14px;">${m.story}</div>
+        <button class="btn-primary" onclick="closeModal()">ပိတ်မယ်</button>
+      `);
+    }
+    let targetMemoryIdForPhoto = null;
+    function attachPhotoToMemory(id) {
+      targetMemoryIdForPhoto = id;
+      let inp = document.getElementById('existingMemPhotoInput');
+      if (!inp) {
+        inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'image/*';
+        inp.id = 'existingMemPhotoInput';
+        inp.className = 'hidden';
+        inp.onchange = function() {
+          const f = this.files && this.files[0];
+          if (!f || !targetMemoryIdForPhoto) return;
+          compressImageFile(f, 720, async dataUrl => {
+            const mem = state.memories.find(m => m.id === targetMemoryIdForPhoto);
+            if (mem) {
+              const cloudUrl = await sbUploadDataUrl('memories', dataUrl);
+              mem.img = cloudUrl || dataUrl;
+              saveState();
+              renderMemories();
+              sbUpsertMemory(mem);
+            }
+          });
+        };
+        document.body.appendChild(inp);
+      }
+      inp.value = '';
+      inp.click();
+    }
+    function deleteMemory(id) {
+      state.memories = state.memories.filter(m => m.id !== id);
+      saveState();
+      renderMemories();
+      sbDeleteMemory(id);
+    }
+    let pendingMemImg = null;
+    let pendingMemEmoji = '📸';
+    function openAddMemory() {
+      pendingMemImg = null;
+      pendingMemEmoji = '📸';
+      const emojis = ['📸', '🌸', '☕', '🧋', '🎬', '💍', '✈️', '🎂', '🌈'];
+      const emojiBtns = emojis.map(e =>
+        `<button type="button" onclick="pickMemEmoji('${e}', this)" class="mem-emoji-btn" style="border:2px solid ${e==='📸'?'var(--primary)':'transparent'}; background:var(--primary-soft); border-radius:12px; padding:6px 9px; font-size:16px; cursor:pointer;">${e}</button>`
+      ).join('');
+      openModal(`
+        <h3 style="margin:0 0 12px;">အမှတ်တရအသစ် ထည့်မယ် 📸</h3>
+        <label style="display:flex; flex-direction:column; align-items:center; justify-content:center; width:100%; min-height:110px; background:var(--bg); border:1.5px dashed color-mix(in srgb, var(--primary) 40%, transparent); border-radius:16px; cursor:pointer; overflow:hidden; margin-bottom:10px;" id="memPhotoDrop">
+          <input type="file" accept="image/*" style="display:none;" onchange="handleMemPhoto(this)" />
+          <span style="font-size:28px;">🖼️</span>
+          <span style="font-size:12.5px; font-weight:700; opacity:0.75; margin-top:4px;">Gallery ထဲက ဓာတ်ပုံရွေးမယ်</span>
+        </label>
+        <div style="display:flex; gap:6px; overflow-x:auto; margin-bottom:10px; padding-bottom:4px;">${emojiBtns}</div>
+        <input id="memTitle" class="input" placeholder="ခေါင်းစဉ် (ဥပမာ - Hotpot Date)" />
+        <input id="memDate" type="date" class="input" value="${new Date().toISOString().slice(0,10)}" />
+        <textarea id="memStory" rows="3" class="input" placeholder="အမှတ်တရ စာတိုလေး..."></textarea>
+        <button class="btn-primary" onclick="saveNewMemory()">သိမ်းဆည်းမယ် ❤️</button>
+      `);
+    }
+    function pickMemEmoji(e, btn) {
+      pendingMemEmoji = e;
+      document.querySelectorAll('.mem-emoji-btn').forEach(b => b.style.borderColor = 'transparent');
+      btn.style.borderColor = 'var(--primary)';
+    }
+    function handleMemPhoto(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      compressImageFile(file, 720, dataUrl => {
+        pendingMemImg = dataUrl;
+        const drop = document.getElementById('memPhotoDrop');
+        if (drop) {
+          drop.innerHTML = `<input type="file" accept="image/*" style="display:none;" onchange="handleMemPhoto(this)" /><img src="${dataUrl}" style="width:100%; height:160px; object-fit:cover;" />`;
+        }
+      });
+    }
+    async function saveNewMemory() {
+      const rawTitle = document.getElementById('memTitle').value.trim();
+      if (!rawTitle && !pendingMemImg) return;
+      const title = rawTitle || 'အမှတ်တရ ဓာတ်ပုံလေး 📸';
+      const dateRaw = document.getElementById('memDate').value;
+      const story = document.getElementById('memStory').value.trim() || 'ပါးပါးနဲ့ ခလေးလေးရဲ့ အမှတ်တရလေး 💕';
+      let finalImg = pendingMemImg;
+      if (pendingMemImg) {
+        finalImg = (await sbUploadDataUrl('memories', pendingMemImg)) || pendingMemImg;
+      }
+      const item = {
+        id: 'mem_' + Date.now(),
+        emoji: pendingMemEmoji,
+        title,
+        date: dateRaw,
+        story,
+        img: finalImg,
+      };
+      state.memories.unshift(item);
+      saveState();
+      renderMemories();
+      closeModal();
+      sbUpsertMemory(item);
+    }
+
+    function setFunTab(idx, btn) {
+      for (let i = 0; i < 4; i++) {
+        document.getElementById('fun' + i).classList.toggle('hidden', i !== idx);
+      }
+      btn.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function renderCoupons() {
+      const usedCount = Object.keys(state.redeemed).length;
+      let html = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span style="font-weight:800; font-size:14px;">${state.p2}အတွက် VIP ကူပွန်များ ✨</span>
+        ${usedCount ? `<button onclick="resetCoupons()" style="border:none; background:none; color:var(--primary); font-weight:700; cursor:pointer; font-family:inherit;">ပြန်ပြည့်မယ်</button>` : ''}
+      </div>`;
+      html += COUPONS.map(c => {
+        const used = state.redeemed[c.id];
+        return `<div class="card" style="${used ? 'background:var(--bg);' : ''}">
+          <div class="coupon-card">
+            <div class="coupon-emoji">${c.emoji}</div>
+            <div style="flex:1;">
+              <div style="font-weight:800; font-size:14.5px; ${used ? 'text-decoration:line-through;' : ''}">${c.title}</div>
+              <div style="font-size:12.5px; opacity:0.78; margin-top:2px;">${c.sub}</div>
+              ${used ? `<div style="font-size:11.5px; font-weight:800; color:var(--primary); margin-top:4px;">သုံးပြီး (${used}) ❤️</div>` : ''}
+            </div>
+            <button class="small-btn" ${used ? 'disabled' : ''} onclick="redeemCoupon('${c.id}')">${used ? 'Used' : 'သုံးမယ်'}</button>
+          </div>
+        </div>`;
+      }).join('');
+      document.getElementById('fun0').innerHTML = html;
+    }
+    function redeemCoupon(id) {
+      const d = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+      state.redeemed[id] = d;
+      saveState();
+      renderCoupons();
+      sbPatchRoom({ redeemed_coupons: state.redeemed });
+    }
+    function resetCoupons() {
+      state.redeemed = {};
+      saveState();
+      renderCoupons();
+      sbPatchRoom({ redeemed_coupons: state.redeemed });
+    }
+
+    function drawWheel() {
+      const canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2, cy = canvas.height / 2, r = cx - 4;
+      const slice = (2 * Math.PI) / WHEEL_OPTIONS.length;
+      const primary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#FF5C8A';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      WHEEL_OPTIONS.forEach((opt, i) => {
+        const start = -Math.PI / 2 + i * slice;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, start + slice);
+        ctx.closePath();
+        ctx.fillStyle = primary;
+        ctx.globalAlpha = i % 2 === 0 ? 0.85 : 0.36;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + slice / 2);
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(opt.split(' ').pop(), r * 0.62, 0);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+    }
+
+    function spinWheel() {
+      const extra = (4 + Math.floor(Math.random() * 3)) * 360 + Math.random() * 360;
+      wheelAngle += extra;
+      const canvas = document.getElementById('wheelCanvas');
+      canvas.style.transform = `rotate(${wheelAngle}deg)`;
+      document.getElementById('wheelResultCard').classList.add('hidden');
+      setTimeout(() => {
+        const norm = ((wheelAngle % 360) + 360) % 360;
+        const pointer = (360 - norm) % 360;
+        const sliceDeg = 360 / WHEEL_OPTIONS.length;
+        const idx = Math.floor(pointer / sliceDeg) % WHEEL_OPTIONS.length;
+        document.getElementById('wheelResultText').textContent = WHEEL_OPTIONS[idx];
+        document.getElementById('wheelResultCard').classList.remove('hidden');
+      }, 3250);
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById('fun2');
+      if (quizDone) {
+        box.innerHTML = `<div class="card" style="text-align:center; padding:24px;">
+          <div style="font-size:44px;">🏆💖</div>
+          <div style="font-size:22px; font-weight:800; color:var(--primary); margin:10px 0;">ရမှတ်: ${quizScore} / ${QUIZ.length}</div>
+          <div style="font-size:14.5px; line-height:1.65; margin-bottom:18px;">ဘယ်နှမှတ်ပဲရရ ${state.p2}က ${state.p1}ရဲ့ နံပါတ် ၁ အချစ်ဆုံးလေးပါပဲ 🥰</div>
+          <button class="btn-primary" onclick="restartQuiz()">ပြန်ကစားမယ် 🔄</button>
+        </div>`;
+        return;
+      }
+      const q = QUIZ[quizIdx];
+      let html = `<div style="font-size:13px; font-weight:800; color:var(--primary); margin-bottom:8px;">မေးခွန်း ${quizIdx + 1} / ${QUIZ.length}</div>
+        <div class="card"><div style="font-size:16.5px; font-weight:800; line-height:1.5;">${q.q}</div></div>`;
+      html += q.opts.map((opt, i) => {
+        let cls = 'quiz-opt';
+        if (quizSelected !== null) {
+          if (i === q.ans) cls += ' correct';
+          else if (i === quizSelected) cls += ' wrong';
+        }
+        return `<button class="${cls}" onclick="pickQuiz(${i})">${opt}</button>`;
+      }).join('');
+      if (quizSelected !== null) {
+        html += `<div style="background:var(--primary-soft); padding:13px; border-radius:14px; font-size:13.5px; font-weight:700; margin:6px 0 12px;">${q.note}</div>
+          <button class="btn-primary" onclick="nextQuiz()">${quizIdx + 1 >= QUIZ.length ? 'ရလဒ်ကြည့်မယ် 🎉' : 'နောက်မေးခွန်း ➡️'}</button>`;
+      }
+      box.innerHTML = html;
+    }
+    function pickQuiz(i) {
+      if (quizSelected !== null) return;
+      quizSelected = i;
+      if (i === QUIZ[quizIdx].ans) quizScore++;
+      renderQuiz();
+    }
+    function nextQuiz() {
+      if (quizIdx + 1 >= QUIZ.length) quizDone = true;
+      else { quizIdx++; quizSelected = null; }
+      renderQuiz();
+    }
+    function restartQuiz() {
+      quizIdx = 0; quizScore = 0; quizSelected = null; quizDone = false;
+      renderQuiz();
+    }
+
+    let activeAvatarSlot = 1;
+    function onTapAvatar(num) {
+      const current = num === 1 ? state.p1Photo : state.p2Photo;
+      const name = num === 1 ? state.p1 : state.p2;
+      if (!current) {
+        triggerAvatarPicker(num);
+        return;
+      }
+      openModal(`
+        <h3 style="margin:0 0 12px;">${name} ရဲ့ Profile ပုံ 📸</h3>
+        <button class="btn-primary" style="margin-bottom:10px;" onclick="closeModal(); triggerAvatarPicker(${num});">🖼️ ပုံအသစ် ပြောင်းတင်မယ်</button>
+        <button class="btn-primary" style="background:var(--primary-soft); color:var(--deep); box-shadow:none;" onclick="resetAvatar(${num})">🐻 မူလ Emoji ပြန်ထားမယ်</button>
+      `);
+    }
+    function triggerAvatarPicker(num) {
+      activeAvatarSlot = num;
+      const input = document.getElementById('avatarFileInput');
+      input.value = '';
+      input.click();
+    }
+    function resetAvatar(num) {
+      if (num === 1) state.p1Photo = null;
+      else state.p2Photo = null;
+      saveState();
+      syncUI();
+      closeModal();
+    }
+    function compressImageFile(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const w = Math.round(img.width * scale);
+          const h = Math.round(img.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    function handleAvatarFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      compressImageFile(file, 320, async dataUrl => {
+        const finalUrl = (await sbUploadDataUrl('avatars', dataUrl)) || dataUrl;
+        if (activeAvatarSlot === 1) {
+          state.p1Photo = finalUrl;
+          sbPatchRoom({ partner_one_photo_url: finalUrl });
+        } else {
+          state.p2Photo = finalUrl;
+          sbPatchRoom({ partner_two_photo_url: finalUrl });
+        }
+        saveState();
+        syncUI();
+        if (!document.getElementById('modalBackdrop').classList.contains('hidden')) {
+          openSettings();
+        }
+      });
+    }
+
+    function openSettings() {
+      const paletteChips = Object.entries(PALETTES).map(([k, p]) =>
+        `<button type="button" onclick="selectPalette('${k}')" style="border:2px solid ${state.palette===k ? p.primary : '#eee'}; background:${p.soft}; color:${p.deep}; padding:7px 12px; border-radius:999px; font-weight:700; font-size:12px; cursor:pointer; margin-right:6px;">${p.label}</button>`
+      ).join('');
+      const p1Thumb = state.p1Photo ? `<img src="${state.p1Photo}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;" />` : `<span style="font-size:26px;">🐻</span>`;
+      const p2Thumb = state.p2Photo ? `<img src="${state.p2Photo}" style="width:44px;height:44px;border-radius:50%;object-fit:cover;" />` : `<span style="font-size:26px;">🐰</span>`;
+      openModal(`
+        <h3 style="margin:0 0 12px;">App အချက်အလက် ပြင်ဆင်မယ် ⚙️</h3>
+        <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">ဒီဖုန်းကို ဘယ်သူသုံးနေတာလဲ?</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button type="button" onclick="state.myRole=1; saveState(); syncUI(); openSettings();" style="border:2px solid ${state.myRole!==2?'var(--primary)':'#eee'}; background:${state.myRole!==2?'var(--primary-soft)':'var(--bg)'}; border-radius:12px; padding:8px; font-weight:700; cursor:pointer; font-family:inherit;">${state.p1} 🐻</button>
+          <button type="button" onclick="state.myRole=2; saveState(); syncUI(); openSettings();" style="border:2px solid ${state.myRole===2?'var(--primary)':'#eee'}; background:${state.myRole===2?'var(--primary-soft)':'var(--bg)'}; border-radius:12px; padding:8px; font-weight:700; cursor:pointer; font-family:inherit;">${state.p2} 🐰</button>
+        </div>
+        <input id="sRoom" class="input" value="${state.roomCode || 'PARPAR-1205'}" placeholder="Couple Room Code" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <input id="sP1" class="input" value="${state.p1}" placeholder="နာမည် (၁)" />
+          <input id="sP2" class="input" value="${state.p2}" placeholder="နာမည် (၂)" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <button type="button" onclick="triggerAvatarPicker(1)" style="border:none; background:var(--bg); border-radius:14px; padding:10px; cursor:pointer; font-family:inherit; color:var(--deep); display:flex; flex-direction:column; align-items:center; gap:5px;">
+            ${p1Thumb}
+            <span style="font-size:12px; font-weight:700;">${state.p1} ပုံတင်မယ် 📷</span>
+          </button>
+          <button type="button" onclick="triggerAvatarPicker(2)" style="border:none; background:var(--bg); border-radius:14px; padding:10px; cursor:pointer; font-family:inherit; color:var(--deep); display:flex; flex-direction:column; align-items:center; gap:5px;">
+            ${p2Thumb}
+            <span style="font-size:12px; font-weight:700;">${state.p2} ပုံတင်မယ် 📷</span>
+          </button>
+        </div>
+        <label style="font-size:12.5px; font-weight:700;">Anniversary နေ့စွဲ:</label>
+        <input id="sDate" type="date" class="input" value="${state.annivDate}" />
+        <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">Theme အရောင် 🎨:</div>
+        <div style="margin-bottom:12px;">${paletteChips}</div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:700; margin-bottom:10px;">
+          <input id="sPinOn" type="checkbox" ${state.pinEnabled ? 'checked' : ''} /> Passcode Lock ဖွင့်ထားမယ် 🔒
+        </label>
+        <input id="sPin" class="input" maxlength="4" value="${state.pin}" placeholder="ဂဏန်း ၄ လုံး (ဥပမာ 1205)" />
+        <button class="btn-primary" onclick="saveSettings()">သိမ်းမယ် ❤️</button>
+      `);
+    }
+    function selectPalette(k) {
+      state.palette = k;
+      saveState();
+      applyPalette();
+      openSettings();
+    }
+    function saveSettings() {
+      state.roomCode = (document.getElementById('sRoom').value.trim() || 'PARPAR-1205').toUpperCase();
+      state.p1 = document.getElementById('sP1').value.trim() || 'ပါးပါး';
+      state.p2 = document.getElementById('sP2').value.trim() || 'ခလေးလေး';
+      state.annivDate = document.getElementById('sDate').value || '2024-12-05';
+      state.pinEnabled = document.getElementById('sPinOn').checked;
+      const pinVal = document.getElementById('sPin').value.trim();
+      if (pinVal.length === 4) state.pin = pinVal;
+      saveState();
+      syncUI();
+      closeModal();
+      const parts = state.annivDate.split('-').map(Number);
+      const ms = new Date(parts[0], parts[1] - 1, parts[2]).getTime();
+      sbPatchRoom({
+        partner_one: state.p1,
+        partner_two: state.p2,
+        anniversary_ms: ms,
+      });
+    }
+
+    async function sbFetch(path, opts = {}) {
+      return fetch(`${SB_URL}/rest/v1/${path}`, {
+        ...opts,
+        headers: {
+          'apikey': SB_KEY,
+          'Content-Type': 'application/json',
+          ...(opts.headers || {}),
+        },
+      });
+    }
+
+    async function sbUploadDataUrl(folder, dataUrl) {
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        const room = state.roomCode || 'PARPAR-1205';
+        const objectPath = `rooms/${room}/${folder}/${Date.now()}.jpg`;
+        const up = await fetch(`${SB_URL}/storage/v1/object/love-photos/${objectPath}`, {
+          method: 'POST',
+          headers: {
+            'apikey': SB_KEY,
+            'Content-Type': 'image/jpeg',
+            'x-upsert': 'true',
+          },
+          body: blob,
+        });
+        if (!up.ok) return null;
+        return `${SB_URL}/storage/v1/object/public/love-photos/${objectPath}`;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function sbPatchRoom(fields) {
+      if (sbStatus !== 'online') return;
+      try {
+        const room = encodeURIComponent(state.roomCode || 'PARPAR-1205');
+        await sbFetch(`couple_rooms?room_code=eq.${room}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ ...fields, updated_at: new Date().toISOString() }),
+        });
+      } catch (_) {}
+    }
+
+    async function sbUpsertMemory(m) {
+      if (sbStatus !== 'online') return;
+      try {
+        await sbFetch('couple_memories', {
+          method: 'POST',
+          headers: { 'Prefer': 'resolution=merge-duplicates' },
+          body: JSON.stringify({
+            id: m.id,
+            room_code: state.roomCode || 'PARPAR-1205',
+            title: m.title,
+            date_text: m.date,
+            story: m.story,
+            emoji: m.emoji,
+            image_url: m.img || null,
+          }),
+        });
+      } catch (_) {}
+    }
+
+    async function sbDeleteMemory(id) {
+      if (sbStatus !== 'online') return;
+      try {
+        await sbFetch(`couple_memories?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+      } catch (_) {}
+    }
+
+    async function sbSyncPull() {
+      try {
+        const roomCode = state.roomCode || 'PARPAR-1205';
+        const res = await sbFetch(`couple_rooms?room_code=eq.${encodeURIComponent(roomCode)}&select=*`);
+        if (res.status === 404 || res.status === 400) {
+          sbStatus = 'need_sql';
+          syncUI();
+          return;
+        }
+        if (!res.ok) {
+          sbStatus = 'offline';
+          syncUI();
+          return;
+        }
+        const rows = await res.json();
+        if (rows.length === 0) {
+          const parts = state.annivDate.split('-').map(Number);
+          const ms = new Date(parts[0], parts[1] - 1, parts[2]).getTime();
+          await sbFetch('couple_rooms', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates' },
+            body: JSON.stringify({
+              room_code: roomCode,
+              partner_one: state.p1,
+              partner_two: state.p2,
+              partner_one_photo_url: state.p1Photo,
+              partner_two_photo_url: state.p2Photo,
+              anniversary_ms: ms,
+              hug_count: state.hug,
+              kiss_count: state.kiss,
+              miss_you_count: state.miss || 0,
+              partner_one_mood: state.p1Mood || MOODS[0],
+              partner_two_mood: state.p2Mood || MOODS[0],
+              love_letter: state.letter,
+              open_when_json: state.openWhen || DEFAULT_OPEN_WHEN,
+              bucket_list_json: state.bucket || DEFAULT_BUCKET,
+              redeemed_coupons: state.redeemed || {},
+            }),
+          });
+        } else {
+          const r = rows[0];
+          state.p1 = r.partner_one || state.p1;
+          state.p2 = r.partner_two || state.p2;
+          if (r.partner_one_photo_url) state.p1Photo = r.partner_one_photo_url;
+          if (r.partner_two_photo_url) state.p2Photo = r.partner_two_photo_url;
+          if (r.anniversary_ms) {
+            const d = new Date(r.anniversary_ms);
+            state.annivDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          }
+          state.hug = r.hug_count ?? state.hug;
+          state.kiss = r.kiss_count ?? state.kiss;
+          state.miss = r.miss_you_count ?? state.miss;
+          state.p1Mood = r.partner_one_mood || state.p1Mood;
+          state.p2Mood = r.partner_two_mood || state.p2Mood;
+          state.letter = r.love_letter || state.letter;
+          if (Array.isArray(r.open_when_json) && r.open_when_json.length) state.openWhen = r.open_when_json;
+          if (Array.isArray(r.bucket_list_json) && r.bucket_list_json.length) state.bucket = r.bucket_list_json;
+          if (r.redeemed_coupons) state.redeemed = r.redeemed_coupons;
+        }
+
+        const mRes = await sbFetch(`couple_memories?room_code=eq.${encodeURIComponent(roomCode)}&select=*&order=created_at.desc`);
+        if (mRes.ok) {
+          const mRows = await mRes.json();
+          if (mRows.length > 0) {
+            state.memories = mRows.map(m => ({
+              id: m.id,
+              emoji: m.emoji || '📸',
+              title: m.title,
+              date: m.date_text,
+              story: m.story,
+              img: m.image_url || null,
+            }));
+          }
+        }
+        sbStatus = 'online';
+        saveState();
+        syncUI();
+      } catch (_) {
+        sbStatus = 'offline';
+        syncUI();
+      }
+    }
+
+    function openModal(html) {
+      document.getElementById('modalSheet').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    applyPalette();
+    spawnFloatingHearts();
+    syncUI();
+    sbSyncPull();
+    setInterval(sbSyncPull, 4000);
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>
